@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadMine — B2B Lead Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+
+  <header>
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="#00E5A0"/><path d="M8 14c0-3.314 2.686-6 6-6s6 2.686 6 6-2.686 6-6 6" stroke="#001a0e" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="14" r="2.5" fill="#001a0e"/></svg>
+      <span>LeadMine</span>
+    </div>
+    <nav>
+      <a href="#search">Search</a>
+      <a href="config.html">API Settings</a>
+      <a href="https://docs.apolloapi.com" target="_blank">Apollo Docs ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-tag">Powered by Apollo.io &amp; Hunter.io</div>
+      <h1>Find B2B leads.<br/><span class="accent">Automatically.</span></h1>
+      <p class="hero-sub">Search company &amp; contact data across all industries. Export instantly to Excel or Google Sheets.</p>
+    </section>
+
+    <section class="search-card" id="search">
+      <div class="api-status" id="api-status">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">Checking API connection...</span>
+        <button class="btn-link" onclick="window.location.href='config.html'">Configure API →</button>
+      </div>
+
+      <div class="chip-row" id="chips">
+        <button class="chip active" onclick="setChip(this, 'all')">All industries</button>
+        <button class="chip" onclick="setChip(this, 'aec')">AEC</button>
+        <button class="chip" onclick="setChip(this, 'manufacturing')">Manufacturing</button>
+        <button class="chip" onclick="setChip(this, 'information technology')">IT &amp; Tech</button>
+        <button class="chip" onclick="setChip(this, 'textile')">Textile</button>
+        <button class="chip" onclick="setChip(this, 'healthcare')">Healthcare</button>
+        <button class="chip" onclick="setChip(this, 'financial services')">Finance</button>
+        <button class="chip" onclick="setChip(this, 'logistics')">Logistics</button>
+      </div>
+
+      <div class="filters">
+        <div class="field">
+          <label>Company / keyword</label>
+          <input type="text" id="f-company" placeholder="e.g. Granite, DPR..." />
+        </div>
+        <div class="field">
+          <label>Location</label>
+          <input type="text" id="f-location" placeholder="e.g. California, Chennai..." />
+        </div>
+        <div class="field">
+          <label>Job title / seniority</label>
+          <select id="f-title">
+            <option value="">All levels</option>
+            <option value="c_suite">C-Suite</option>
+            <option value="vp">VP / Vice President</option>
+            <option value="director">Director</option>
+            <option value="manager">Manager</option>
+            <option value="owner">Owner / Founder</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Company size</label>
+          <select id="f-size">
+            <option value="">Any size</option>
+            <option value="1,10">1–10</option>
+            <option value="11,50">11–50</option>
+            <option value="51,200">51–200</option>
+            <option value="201,500">201–500</option>
+            <option value="501,1000">501–1000</option>
+            <option value="1001,">1000+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Max results</label>
+          <select id="f-limit">
+            <option value="10">10 leads</option>
+            <option value="25" selected>25 leads</option>
+            <option value="50">50 leads</option>
+            <option value="100">100 leads</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-search" onclick="runSearch()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Search leads
+        </button>
+        <button class="btn-outline" onclick="clearAll()">Clear</button>
+        <button class="btn-outline" id="btn-export" onclick="exportCSV()" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+        <button class="btn-outline" id="btn-export-excel" onclick="exportExcel()" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 3v18M16 3v18M2 9h20M2 15h20"/></svg>
+          Export Excel
+        </button>
+      </div>
+
+      <div class="progress-wrap" id="progress-wrap" style="display:none;">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <p class="progress-label" id="progress-label">Searching leads...</p>
+      </div>
+    </section>
+
+    <section id="stats-section" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total leads</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-email">0</div><div class="stat-label">With email</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-phone">0</div><div class="stat-label">With phone</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-verified">0</div><div class="stat-label">Verified contacts</div></div>
+      </div>
+    </section>
+
+    <section id="results-section">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <p>Set your filters above and click <strong>Search leads</strong> to get started.</p>
+        <p class="empty-hint">Make sure your Apollo.io or Hunter.io API key is configured.</p>
+      </div>
+      <div id="table-wrap" style="display:none;">
+        <table class="leads-table" id="leads-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="chk-all" onchange="toggleAll(this)" /></th>
+              <th>Company</th>
+              <th>Contact person</th>
+              <th>Title</th>
+              <th>Industry</th>
+              <th>Location</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="leads-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>LeadMine &mdash; Built for Deepha &amp; VTechnologies &nbsp;|&nbsp; Data via <a href="https://apollo.io" target="_blank">Apollo.io</a> &amp; <a href="https://hunter.io" target="_blank">Hunter.io</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

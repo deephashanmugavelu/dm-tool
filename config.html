@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadMine — API Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header>
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="#00E5A0"/><path d="M8 14c0-3.314 2.686-6 6-6s6 2.686 6 6-2.686 6-6 6" stroke="#001a0e" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="14" r="2.5" fill="#001a0e"/></svg>
+      <span>LeadMine</span>
+    </div>
+    <nav>
+      <a href="index.html">← Back to search</a>
+    </nav>
+  </header>
+
+  <main style="max-width:600px;">
+    <section class="hero">
+      <h1>API <span class="accent">Settings</span></h1>
+      <p class="hero-sub">Configure your Apollo.io and Hunter.io API keys. Keys are stored locally in your browser only.</p>
+    </section>
+
+    <section class="search-card">
+      <div class="config-block">
+        <div class="config-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00E5A0" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+          Apollo.io
+        </div>
+        <p class="config-desc">Best for large-scale B2B prospecting. Get your key from <a href="https://app.apollo.io/#/settings/integrations/api_keys" target="_blank">Apollo Settings →</a></p>
+        <div class="field">
+          <label>Apollo.io API Key</label>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="apollo-key" placeholder="Paste your Apollo API key here..." style="flex:1;" />
+            <button class="btn-outline" onclick="toggleVis('apollo-key')">Show</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label>Default search region</label>
+          <input type="text" id="apollo-region" placeholder="e.g. India, United States, California..." />
+        </div>
+        <button class="btn-primary" onclick="saveApollo()" style="margin-top:12px;">Save Apollo key</button>
+        <span class="save-msg" id="apollo-msg"></span>
+      </div>
+
+      <div class="config-divider"></div>
+
+      <div class="config-block">
+        <div class="config-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00E5A0" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Hunter.io
+        </div>
+        <p class="config-desc">Best for finding verified email addresses. Get your key from <a href="https://hunter.io/api-keys" target="_blank">Hunter Settings →</a></p>
+        <div class="field">
+          <label>Hunter.io API Key</label>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="hunter-key" placeholder="Paste your Hunter.io API key here..." style="flex:1;" />
+            <button class="btn-outline" onclick="toggleVis('hunter-key')">Show</button>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveHunter()" style="margin-top:12px;">Save Hunter key</button>
+        <span class="save-msg" id="hunter-msg"></span>
+      </div>
+
+      <div class="config-divider"></div>
+
+      <div class="config-block">
+        <p style="font-size:13px;color:#888;line-height:1.7;">
+          🔒 <strong>Privacy:</strong> API keys are stored only in your browser's localStorage. They are never sent to any server other than Apollo.io and Hunter.io directly.<br/><br/>
+          💡 <strong>Free tiers:</strong> Apollo.io offers 50 free credits/month. Hunter.io offers 25 free searches/month. Upgrade anytime for more leads.
+        </p>
+        <button class="btn-outline" onclick="clearKeys()" style="margin-top:12px;border-color:#ff6b6b;color:#ff6b6b;">Clear all saved keys</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>LeadMine &mdash; Built for Deepha &amp; VTechnologies</p>
+  </footer>
+
+  <script>
+    window.onload = () => {
+      const ak = localStorage.getItem('apollo_key');
+      const hk = localStorage.getItem('hunter_key');
+      const ar = localStorage.getItem('apollo_region');
+      if (ak) document.getElementById('apollo-key').value = ak;
+      if (hk) document.getElementById('hunter-key').value = hk;
+      if (ar) document.getElementById('apollo-region').value = ar;
+    };
+    function toggleVis(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+    function saveApollo() {
+      const key = document.getElementById('apollo-key').value.trim();
+      const region = document.getElementById('apollo-region').value.trim();
+      if (!key) { showMsg('apollo-msg', '⚠ Please enter an API key', '#ff6b6b'); return; }
+      localStorage.setItem('apollo_key', key);
+      localStorage.setItem('apollo_region', region);
+      showMsg('apollo-msg', '✓ Saved!', '#00E5A0');
+    }
+    function saveHunter() {
+      const key = document.getElementById('hunter-key').value.trim();
+      if (!key) { showMsg('hunter-msg', '⚠ Please enter an API key', '#ff6b6b'); return; }
+      localStorage.setItem('hunter_key', key);
+      showMsg('hunter-msg', '✓ Saved!', '#00E5A0');
+    }
+    function clearKeys() {
+      if (!confirm('Clear all saved API keys?')) return;
+      localStorage.removeItem('apollo_key');
+      localStorage.removeItem('hunter_key');
+      localStorage.removeItem('apollo_region');
+      document.getElementById('apollo-key').value = '';
+      document.getElementById('hunter-key').value = '';
+      document.getElementById('apollo-region').value = '';
+      showMsg('apollo-msg', '✓ Cleared', '#888');
+    }
+    function showMsg(id, text, color) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.style.color = color;
+      setTimeout(() => el.textContent = '', 3000);
+    }
+  </script>
+</body>
+</html>
